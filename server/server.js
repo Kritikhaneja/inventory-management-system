@@ -1,3 +1,4 @@
+
 // server.js
 
 require('dotenv').config();
@@ -27,33 +28,49 @@ if (process.env.TRUST_PROXY) {
   );
 }
 
-// --- CORS CONFIGURATION ---
+// ==========================================
+// CORS CONFIGURATION
+// ==========================================
 
 const allowedOrigins = [
-  'https://mellifluous-belekoy-45f38a.netlify.app',
+  'https://inventorymanagers.netlify.app',
+  'http://localhost:5173',
   ...(process.env.CLIENT_URL || '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean),
 ];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header (health checks, server tools).
+      // Allow requests without Origin (health checks/server tools)
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
+      console.error('Blocked by CORS:', origin);
       return callback(new Error('Not allowed by CORS: ' + origin));
     },
     credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
+    methods: [
+      'GET',
+      'POST',
+      'PUT',
+      'PATCH',
+      'DELETE',
+      'OPTIONS',
+    ],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+    ],
   })
 );
 
-// --- SECURITY MIDDLEWARE ---
+// ==========================================
+// SECURITY MIDDLEWARE
+// ==========================================
 
 app.use(
   helmet({
@@ -67,14 +84,19 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 
 // Serve uploaded files
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, 'uploads'))
+);
 
 // Logging
 if (process.env.NODE_ENV !== 'production') {
   app.use(morgan('dev'));
 }
 
-// --- HEALTH CHECK ---
+// ==========================================
+// HEALTH CHECK
+// ==========================================
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -83,7 +105,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// --- API ROUTES ---
+// ==========================================
+// API ROUTES
+// ==========================================
 
 app.use('/api', apiLimiter);
 
@@ -112,12 +136,16 @@ app.use('/api/customers', require('./routes/customerRoutes'));
 app.use('/api/sales', require('./routes/saleRoutes'));
 app.use('/api/attendance', require('./routes/attendanceRoutes'));
 
-// --- ERROR HANDLING ---
+// ==========================================
+// ERROR HANDLING
+// ==========================================
 
 app.use(notFound);
 app.use(errorHandler);
 
-// --- START SERVER ---
+// ==========================================
+// START SERVER
+// ==========================================
 
 const PORT = process.env.PORT || 5000;
 
