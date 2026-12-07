@@ -2,7 +2,11 @@
 // server.js
 
 require('dotenv').config();
+const dns = require('dns');
 
+if (process.env.USE_GOOGLE_DNS === 'true') {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+}
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
