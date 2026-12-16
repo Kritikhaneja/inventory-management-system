@@ -38,6 +38,7 @@ if (process.env.TRUST_PROXY) {
 
 const allowedOrigins = [
   'https://inventorymanagers.netlify.app',
+  'https://inventory-management-system-4e2h.netlify.app',
   'http://localhost:5173',
   ...(process.env.CLIENT_URL || '')
     .split(',')
