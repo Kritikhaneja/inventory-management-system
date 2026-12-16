@@ -16,7 +16,7 @@ that exists in `server/routes/` as of this build, across all three roles
   Authorization: Bearer <token>
   ```
   The token is returned by register/login and expires based on `JWT_EXPIRES_IN` in `.env` (default 7 days).
-- **Roles**: `admin`, `manager`, `staff`. Permission enforcement is granular - see `server/config/permissions.js` for the exact permission-to-role map, and the **Role Permissions** table in `PROJECT-SUMMARY.md` for a human-readable version. Routes below are annotated with which role(s) can call them.
+- **Roles**: `admin`, `manager`, `staff`. Permission enforcement is granular - see `server/config/permissions.js` for the exact permission-to-role map. Routes below are annotated with which role(s) can call them.
 - **Registration**: `POST /auth/register` only works while **no Admin exists yet** - the first registered account becomes Admin, then the endpoint closes itself. Every other account is created by an Admin via `POST /admin/users`.
 
 ---
